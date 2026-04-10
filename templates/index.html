@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product_name }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body class="{% if query %}results-mode{% endif %}">
+    <main class="page">
+
+        {% if not query %}
+        <section class="hero">
+            <a href="/" class="hero-logo-link" aria-label="На главную">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="Логотип" class="hero-logo">
+            </a>
+
+            <form method="get" action="/" class="search-form">
+                <div class="search-row">
+                    <input
+                        type="text"
+                        name="q"
+                        class="search-input"
+                        placeholder="Введите вопрос по нормативным требованиям для ЗПИФ"
+                        autocomplete="off"
+                        autofocus
+                    >
+                    <button type="submit" class="search-button">Найти</button>
+                </div>
+
+                <div class="mode-switch">
+                    <label class="mode-option">
+                        <input type="radio" name="mode" value="full" checked>
+                        <span>Полный ответ</span>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="mode" value="quick">
+                        <span>Быстрый ответ</span>
+                    </label>
+                </div>
+            </form>
+        </section>
+        {% else %}
+        <section class="top-bar">
+            <a href="/" class="logo-link" aria-label="На главную">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="Логотип" class="logo">
+            </a>
+        </section>
+        {% endif %}
+
+        {% if error %}
+            <section class="content-block error-block">
+                <h2>Ошибка</h2>
+                <p>{{ error }}</p>
+            </section>
+        {% endif %}
+
+        {% if result %}
+            <section class="action-bar">
+                <div class="mode-pill-group">
+                    <a
+                        href="/?q={{ result.query|urlencode }}&mode=full"
+                        class="mode-pill {% if result.mode == 'full' %}mode-pill-active{% endif %}"
+                    >
+                        Полный ответ
+                    </a>
+                    <a
+                        href="/?q={{ result.query|urlencode }}&mode=quick"
+                        class="mode-pill {% if result.mode == 'quick' %}mode-pill-active{% endif %}"
+                    >
+                        Быстрый ответ
+                    </a>
+                </div>
+            </section>
+
+            <section class="content-block question-block">
+                <h2>Вопрос</h2>
+                <div class="question-text">{{ result.query }}</div>
+            </section>
+
+            <section class="content-block">
+                <div class="block-header">
+                    <h2>
+                        {% if result.mode == "quick" %}
+                            Быстрый ответ
+                        {% else %}
+                            Основной ответ
+                        {% endif %}
+                    </h2>
+                    <div class="copy-status" data-copy-status></div>
+                </div>
+                <div class="answer-text" data-answer-text>{{ result.answer | replace('\n', '<br>') | safe }}</div>
+            </section>
+
+            <section class="content-block">
+                <h2>Источники</h2>
+                <div class="sources-list">
+                    {% if result.sources %}
+                        {% for item in result.sources %}
+                            <article class="source-card">
+                                <div class="source-topline">
+                                    <span class="source-index">[{{ item.n }}]</span>
+                                    <span class="source-title">{{ item.title }}</span>
+                                </div>
+
+                                <div class="source-meta">
+                                    Нормативный акт: {{ item.source }}
+                                </div>
+
+                                {% if item.article_number %}
+                                <div class="source-meta">
+                                    Статья: {{ item.article_number }}
+                                </div>
+                                {% endif %}
+
+                                {% if item.article_heading %}
+                                <div class="source-meta">
+                                    Заголовок: {{ item.article_heading }}
+                                </div>
+                                {% endif %}
+
+                                <div class="source-meta">
+                                    Файл: {{ item.source_file }} | Чанк: {{ item.chunk_id }} | Score: {{ item.score }}
+                                </div>
+
+                                <p class="source-preview">{{ item.preview }}</p>
+
+                                <div class="card-actions">
+                                    <button
+                                        type="button"
+                                        class="toggle-button"
+                                        data-toggle-target="source-full-{{ loop.index }}"
+                                    >
+                                        Показать полный фрагмент
+                                    </button>
+                                </div>
+
+                                <div class="full-text-block" id="source-full-{{ loop.index }}" hidden>
+                                    <div class="full-text-label">Полный фрагмент</div>
+                                    <div class="full-text-content">{{ item.full_text }}</div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    {% else %}
+                        <p class="empty-text">Релевантные источники не найдены.</p>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="content-block">
+                <h2>Что еще стоит посмотреть</h2>
+                <div class="suggestions-list">
+                    {% if result.suggestions %}
+                        {% for item in result.suggestions %}
+                            <article class="suggestion-card">
+                                <div class="suggestion-title">{{ item.title }}</div>
+
+                                <div class="suggestion-meta">
+                                    Нормативный акт: {{ item.source }}
+                                </div>
+
+                                <div class="suggestion-meta">
+                                    Файл: {{ item.source_file }} | Чанк: {{ item.chunk_id }}
+                                </div>
+
+                                <p class="suggestion-preview">{{ item.preview }}</p>
+
+                                <div class="card-actions">
+                                    <button
+                                        type="button"
+                                        class="toggle-button"
+                                        data-toggle-target="suggestion-full-{{ loop.index }}"
+                                    >
+                                        Показать полный фрагмент
+                                    </button>
+                                </div>
+
+                                <div class="full-text-block" id="suggestion-full-{{ loop.index }}" hidden>
+                                    <div class="full-text-label">Полный фрагмент</div>
+                                    <div class="full-text-content">{{ item.full_text }}</div>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    {% else %}
+                        <p class="empty-text">Дополнительных фрагментов не найдено.</p>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+    </main>
+</body>
+</html>

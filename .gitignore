@@ -1,0 +1,47 @@
+# macOS
+.DS_Store
+__MACOSX/
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDEs/editors
+.idea/
+.vscode/
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak
+
+# Local debug and archived code
+archive_old/
+debug_runs/
+
+# Generated / cached corpus artifacts
+prepared_laws/chunks_txt/
+prepared_laws/raw_utf8/
+prepared_laws/index/
+prepared_laws/classification_cache.json
+prepared_laws/dataset.jsonl
+prepared_laws/registry.json
+
+# Local staging for new docs
+new_docs/
+
+# Secrets / environment
+.env
+.env.*
+
+# Common build/cache leftovers
+.pytest_cache/
+.mypy_cache/
+.cache/
